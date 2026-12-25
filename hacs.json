@@ -1,5 +1,6 @@
 {
   "name": "Fastned",
+  "country": ["BE", "CH", "DE", "DK", "ES", "FR", "GB", "IT", "NL"],
   "homeassistant": "2026.10.0",
   "render_readme": true,
   "zip_release": true,
