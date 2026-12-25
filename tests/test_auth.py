@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import logging
+import threading
 import time
 import traceback
 from typing import TYPE_CHECKING, Any
@@ -264,6 +265,22 @@ def test_proof_matches_pycognito(salt, b_exponent, top_bit, proof):
         )
         == proof
     )
+
+
+async def test_large_calculations_leave_the_event_loop_free(
+    make_auth, server, monkeypatch
+):
+    """These powers take more than 0.1 seconds on a small computer."""
+    threads = []
+
+    def recorded_pow(*args: int) -> int:
+        threads.append(threading.get_ident())
+        return pow(*args)
+
+    monkeypatch.setattr(auth_module, "pow", recorded_pow, raising=False)
+    assert isinstance(await make_auth().sign_in(PHONE, PASSWORD), SmsChallenge)
+    assert threads
+    assert threading.get_ident() not in threads
 
 
 async def test_srp_proof_is_accepted_by_server(make_auth, server, aioclient_mock):

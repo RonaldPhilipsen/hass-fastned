@@ -93,7 +93,7 @@ A new session can therefore show up to 5 minutes late.
 
 You can download diagnostics from the menu of the integration entry. They contain no password, tokens, or phone number.
 
-If your log says that Fastned sent a session without a status, or without all expected fields, please [open an issue](https://git.rphilipsen.nl/ronald245/hass-fastned/issues). The message contains field names and no values.
+If your log says that Fastned sent a session without a status, or without all expected fields, please [open an issue](https://github.com/RonaldPhilipsen/hass-fastned/issues). The message contains field names and no values.
 
 <!-- ha-marketplace:exclude-start -->
 ## Development

@@ -149,13 +149,15 @@ class FastnedAuth:
             "UserNotFoundException": InvalidCredentials,
         }
         a = secrets.randbits(SRP_PRIVATE_BITS)
+        # The large powers block the event loop too long on a small computer.
+        a_public = await asyncio.to_thread(pow, SRP_G, a, SRP_N)
         reply = await self._call(
             "InitiateAuth",
             {
                 "AuthFlow": "USER_SRP_AUTH",
                 "AuthParameters": {
                     "USERNAME": phone,
-                    "SRP_A": f"{pow(SRP_G, a, SRP_N):x}",
+                    "SRP_A": f"{a_public:x}",
                 },
             },
             rejections,
@@ -168,7 +170,8 @@ class FastnedAuth:
             answer = {
                 "USERNAME": user_id,
                 "PASSWORD_CLAIM_SECRET_BLOCK": parameters["SECRET_BLOCK"],
-                "PASSWORD_CLAIM_SIGNATURE": srp_proof(
+                "PASSWORD_CLAIM_SIGNATURE": await asyncio.to_thread(
+                    srp_proof,
                     password=password,
                     a=a,
                     b_public=int(parameters["SRP_B"], 16),
