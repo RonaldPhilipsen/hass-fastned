@@ -52,6 +52,8 @@ The day and the year follow the time zone of Home Assistant.
 
 Fastned can add the cost of a session later than the session itself. Until then, the cost is not in the totals. The attribute `sessions_without_cost` shows how many sessions still wait for their cost.
 
+The cost is in the currency of your Home Assistant. If you charged in a country with a different currency, the attribute `other_currencies` shows that cost. The total does not include it.
+
 The totals hold the cost of sessions only. They do not hold the monthly fee of a subscription. Fastned can also subtract charging credits later, and the totals do not show that.
 
 ### Active session
