@@ -1,0 +1,101 @@
+# Forgejo runs this workflow. The push mirror of the repository copies the
+# branches and the tags to GitHub, which runs only .github/workflows.
+#
+# Secret:
+#   GH_RELEASE_TOKEN  GitHub token (fine-grained) for the mirror: contents, read
+#                     and write. Without it, the last step fails.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    uses: ./.forgejo/workflows/qualify.yaml
+
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.semVersie.outputs.tag }}
+      release: ${{ steps.semVersie.outputs.release }}
+      prerelease: ${{ steps.semVersie.outputs.prerelease }}
+      release_notes: ${{ steps.semVersie.outputs.release-notes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # semVersie reads the title of the pull request, or else its commits: "fix"
+      # gives a patch version, "feat" a minor version, and "!" a major version.
+      - id: semVersie
+        uses: RonaldPhilipsen/semVersie@f8edaf7530aa059375b5044d98689743e7a97446 # v2.4.1
+
+  release:
+    if: ${{ needs.version.outputs.release == 'true' || needs.version.outputs.prerelease == 'true' }}
+    needs: [qualify, version]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash # stops on an error in a pipe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Only the tagged commit has the version. The manifest on main keeps 0.0.0.
+      - name: Tag a commit with the version in the manifest
+        env:
+          TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          manifest=custom_components/fastned/manifest.json
+          sed -i "s/\"version\": \".*\"/\"version\": \"${TAG#v}\"/" "$manifest"
+          jq -e '.version == (env.TAG | ltrimstr("v"))' "$manifest"
+          git config user.name forgejo-actions
+          git config user.email forgejo-actions@noreply.git.rphilipsen.nl
+          git commit -m "chore: set version to ${TAG#v}" "$manifest"
+          git tag "$TAG"
+          git push "https://x-access-token:$TOKEN@${GITHUB_SERVER_URL#https://}/$GITHUB_REPOSITORY.git" "$TAG"
+          # The Marketplace needs the files of the integration at the top of the zip file
+          git archive --format=zip -o fastned.zip "$TAG:custom_components/fastned"
+      - name: Create the release on Forgejo
+        env:
+          TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+          NOTES: ${{ needs.version.outputs.release_notes }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          REPO_URL: ${{ github.api_url }}/repos/${{ github.repository }}
+        run: |
+          jq -n '{tag_name: env.TAG, name: env.TAG, body: env.NOTES,
+            prerelease: (env.PRERELEASE == "true")}' > release.json
+          id=$(curl -fsS -H "Authorization: token $TOKEN" -H 'Content-Type: application/json' \
+            --data @release.json "$REPO_URL/releases" | jq -r .id)
+          curl -fsS -o /dev/null -H "Authorization: token $TOKEN" -F attachment=@fastned.zip \
+            "$REPO_URL/releases/$id/assets?name=fastned.zip"
+      # The push mirror copies the tag, but not the release. Wait for the tag,
+      # because GitHub makes a missing tag itself.
+      - name: Copy the release to GitHub
+        env:
+          GH_RELEASE_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+          TAG: ${{ needs.version.outputs.tag }}
+          REPO_URL: https://api.github.com/repos/RonaldPhilipsen/hass-fastned
+        run: |
+          github() {
+            curl -sS -H "Authorization: Bearer $GH_RELEASE_TOKEN" -H 'Accept: application/vnd.github+json' "$@"
+          }
+          for _ in $(seq 60); do
+            sha=$(github "$REPO_URL/commits/$TAG" | jq -r '.sha // empty')
+            [ -z "$sha" ] || break
+            echo "Waiting for the push mirror to copy $TAG"
+            sleep 10
+          done
+          want=$(git rev-parse "$TAG")
+          [ "$sha" = "$want" ] || { echo "::error::$TAG on GitHub is '$sha', expected '$want'"; exit 1; }
+          upload=$(github --fail-with-body --data @release.json "$REPO_URL/releases" | jq -r '.upload_url | sub("{.*"; "")')
+          github --fail-with-body -o /dev/null -H 'Content-Type: application/zip' \
+            --data-binary @fastned.zip "$upload?name=fastned.zip"

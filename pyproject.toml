@@ -1,0 +1,78 @@
+[project]
+name = "hass-fastned"
+version = "0.1.0"
+description = "Fastned integration for Home Assistant"
+requires-python = ">=3.14.2"
+
+[dependency-groups]
+dev = [
+    "pytest-homeassistant-custom-component==0.13.375",
+    "pytest-xdist",
+    "ruff==0.17.8",
+    "ty==1.5.0",
+]
+
+[tool.uv]
+package = false
+# Home Assistant pins this version. A newer one breaks the test package.
+constraint-dependencies = ["habluetooth==7.1.2"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "ANN",
+    "ASYNC",
+    "B",
+    "D",
+    "E",
+    "F",
+    "G",
+    "I",
+    "LOG",
+    "RUF",
+    "S",
+    "SIM",
+    "T20",
+    "TC",
+    "PT",
+    "UP",
+    "W",
+]
+# These rules conflict with the formatter.
+ignore = ["D206", "D300", "E111", "E114", "E117", "W191"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN", "D", "S101", "S105", "S106"]
+"scripts/**" = ["T20"]
+# These functions read JSON from the server. Its type is not known before the check.
+"custom_components/fastned/models.py" = ["ANN401"]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+include = ["custom_components", "scripts", "tests"]
+
+[tool.ty.terminal]
+error-on-warning = true
+
+# Home Assistant declares entity values as cached_property. An integration
+# overrides them with property. ty reports this as read-only over writable.
+[[tool.ty.overrides]]
+include = [
+    "custom_components/fastned/binary_sensor.py",
+    "custom_components/fastned/sensor.py",
+]
+
+[tool.ty.overrides.rules]
+incompatible-property-override = "ignore"

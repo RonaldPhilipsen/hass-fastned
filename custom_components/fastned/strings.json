@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to your Fastned account",
+        "description": "Home Assistant shows the charging session of your account, and how much you charged and spent. It does not start, stop, or pay for a session. Your password is not stored.",
+        "data": {
+          "phone": "Phone number",
+          "password": "Password"
+        },
+        "data_description": {
+          "phone": "Include the country code, for example +31612345678.",
+          "password": "The password of your Fastned account. It is not stored."
+        }
+      },
+      "sms": {
+        "title": "Enter the code",
+        "description": "Fastned sent a text message with a code to your phone.",
+        "data": {
+          "code": "Code"
+        },
+        "data_description": {
+          "code": "The code from the text message."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Fastned no longer accepts the stored login. Sign in to the same account again. Your password is not stored.",
+        "data": {
+          "phone": "Phone number",
+          "password": "Password"
+        },
+        "data_description": {
+          "phone": "Include the country code, for example +31612345678.",
+          "password": "The password of your Fastned account. It is not stored."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to Fastned. Try again later.",
+      "invalid_phone": "Enter the phone number with the country code, for example +31612345678.",
+      "invalid_auth": "The phone number or the password is not correct. Check both and try again.",
+      "invalid_code": "The code is not correct. Check the text message and enter the code again.",
+      "code_expired": "The code is no longer valid. Sign in again to get a new code.",
+      "unsupported_login": "Fastned asks for a login step that this integration does not support. Sign in to the Fastned app first, then try again."
+    },
+    "abort": {
+      "already_configured": "This account is already added.",
+      "reauth_successful": "You are signed in again.",
+      "wrong_account": "This is a different Fastned account. Sign in to the account that you added before."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "charging": {
+        "name": "Charging"
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "charging_speed": {
+        "name": "Charging speed"
+      },
+      "energy_delivered": {
+        "name": "Energy delivered"
+      },
+      "session_start": {
+        "name": "Session start"
+      },
+      "charged_today": {
+        "name": "Charged today"
+      },
+      "charged_this_year": {
+        "name": "Charged this year"
+      },
+      "spent_today": {
+        "name": "Spent today"
+      },
+      "spent_this_year": {
+        "name": "Spent this year"
+      }
+    }
+  }
+}

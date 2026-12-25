@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inloggen op je Fastned-account",
+        "description": "Home Assistant toont de laadsessie van je account, en hoeveel je hebt geladen en uitgegeven. Home Assistant start of stopt geen sessie en betaalt niets. Je wachtwoord wordt niet opgeslagen.",
+        "data": {
+          "phone": "Telefoonnummer",
+          "password": "Wachtwoord"
+        },
+        "data_description": {
+          "phone": "Met landcode, bijvoorbeeld +31612345678.",
+          "password": "Het wachtwoord van je Fastned-account. Het wordt niet opgeslagen."
+        }
+      },
+      "sms": {
+        "title": "Voer de code in",
+        "description": "Fastned heeft een sms met een code naar je telefoon gestuurd.",
+        "data": {
+          "code": "Code"
+        },
+        "data_description": {
+          "code": "De code uit de sms."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw inloggen",
+        "description": "Fastned accepteert de opgeslagen inlog niet meer. Log opnieuw in met hetzelfde account. Je wachtwoord wordt niet opgeslagen.",
+        "data": {
+          "phone": "Telefoonnummer",
+          "password": "Wachtwoord"
+        },
+        "data_description": {
+          "phone": "Met landcode, bijvoorbeeld +31612345678.",
+          "password": "Het wachtwoord van je Fastned-account. Het wordt niet opgeslagen."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken met Fastned. Probeer het later opnieuw.",
+      "invalid_phone": "Voer het telefoonnummer in met landcode, bijvoorbeeld +31612345678.",
+      "invalid_auth": "Het telefoonnummer of wachtwoord klopt niet. Controleer beide en probeer het opnieuw.",
+      "invalid_code": "De code klopt niet. Controleer de sms en voer de code opnieuw in.",
+      "code_expired": "De code is niet meer geldig. Log opnieuw in om een nieuwe code te krijgen.",
+      "unsupported_login": "Fastned vraagt om een inlogstap die deze integratie niet ondersteunt. Log eerst in via de Fastned-app en probeer het daarna opnieuw."
+    },
+    "abort": {
+      "already_configured": "Dit account is al toegevoegd.",
+      "reauth_successful": "Je bent weer ingelogd.",
+      "wrong_account": "Dit is een ander Fastned-account. Log in met het account dat je eerder hebt toegevoegd."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "charging": {
+        "name": "Opladen"
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "Batterij"
+      },
+      "charging_speed": {
+        "name": "Laadsnelheid"
+      },
+      "energy_delivered": {
+        "name": "Geleverde energie"
+      },
+      "session_start": {
+        "name": "Start van de sessie"
+      },
+      "charged_today": {
+        "name": "Vandaag geladen"
+      },
+      "charged_this_year": {
+        "name": "Dit jaar geladen"
+      },
+      "spent_today": {
+        "name": "Vandaag uitgegeven"
+      },
+      "spent_this_year": {
+        "name": "Dit jaar uitgegeven"
+      }
+    }
+  }
+}

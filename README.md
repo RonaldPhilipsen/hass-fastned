@@ -13,18 +13,24 @@ This integration shows the charging sessions of your Fastned account in Home Ass
 
 - Home Assistant 2026.10.0 or newer.
 - A Fastned account with a phone number and a password.
-- [HACS](https://hacs.xyz/), for the installation steps below.
 
-## Install with HACS
+<!-- ha-marketplace:exclude-start -->
+## Installation
 
-1. Open HACS in Home Assistant.
-2. Open the menu with the three dots. Select **Custom repositories**.
-3. Enter `https://github.com/RonaldPhilipsen/hass-fastned` as the repository.
-4. Select **Integration** as the type. Select **Add**.
-5. Search for **Fastned** in HACS. Select **Download**.
-6. Restart Home Assistant.
+[![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=RonaldPhilipsen&repository=hass-fastned&category=integration)
 
-HACS can only install from GitHub, so it uses the GitHub mirror of this project. The project itself is on [git.rphilipsen.nl](https://git.rphilipsen.nl/ronald245/hass-fastned).
+In Home Assistant 2026.11 or later, use the Marketplace:
+
+1. Select the button above. You can also go to **Settings > Marketplace**, select **Add from link**, and enter `https://github.com/RonaldPhilipsen/hass-fastned`.
+2. If Home Assistant asks for a GitHub connection, connect your GitHub account.
+3. Install "Fastned". If Home Assistant asks for a restart, restart it.
+
+In Home Assistant 2026.10, use HACS (the community store before the Marketplace). Add the same address as a custom repository of the type **Integration**, download "Fastned", and restart Home Assistant.
+
+The Marketplace and HACS can only install from GitHub, so they use the GitHub mirror of this project. The project itself is on [git.rphilipsen.nl](https://git.rphilipsen.nl/ronald245/hass-fastned).
+
+To install without them, copy the folder `custom_components/fastned` to the `custom_components` folder of your Home Assistant configuration. Then restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Add your account
 
@@ -89,6 +95,7 @@ You can download diagnostics from the menu of the integration entry. They contai
 
 If your log says that Fastned sent a session without a status, or without all expected fields, please [open an issue](https://git.rphilipsen.nl/ronald245/hass-fastned/issues). The message contains field names and no values.
 
+<!-- ha-marketplace:exclude-start -->
 ## Development
 
 You need [mise](https://mise.jdx.dev/). It installs `uv` and `prek`.
@@ -117,6 +124,15 @@ mise exec -- prek run --all-files
 The hooks run on each commit. The tests also run before each push.
 
 The tests use a mocked server. They send no requests to Fastned.
+
+## Release
+
+The `Release` workflow on Forgejo makes the versions after each merge to `main`. The program semVersie reads the title of the pull request. If the title has no type, it reads the commit messages. `fix:` gives a patch version, `feat:` gives a minor version, and `!` (a breaking change) gives a major version.
+
+The workflow writes the version in `manifest.json`, and commits and tags that change. The manifest on `main` always has the version `0.0.0`. Then the workflow creates the release on Forgejo, with the file `fastned.zip` for the Marketplace.
+
+The push mirror copies the tag to GitHub, but not the release. The workflow copies the release with the secret `GH_RELEASE_TOKEN`. This is a fine-grained GitHub token for the mirror, with read and write access to "Contents".
+<!-- ha-marketplace:exclude-end -->
 
 ## License
 

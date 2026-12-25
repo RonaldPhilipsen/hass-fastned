@@ -1,0 +1,6 @@
+[tools]
+prek = "0.6.2"
+uv = "0.14.0"
+
+[hooks]
+postinstall = "prek install"
