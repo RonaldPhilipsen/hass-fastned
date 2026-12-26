@@ -7,7 +7,7 @@ This integration shows the charging sessions of your Fastned account in Home Ass
 - This integration is unofficial. It is not connected to Fastned. Fastned does not support it.
 - It uses a private interface of the Fastned app. Fastned can change that interface at any time. The integration can then stop working.
 - It does not start or stop a charging session. It does not pay for anything.
-- The sensors are not yet confirmed with a real charging session. Their values can be wrong or missing.
+- The sensors of the active session have no value until a charging session starts. Home Assistant shows them as unknown. After the session, they are unknown again.
 
 ## Requirements
 
